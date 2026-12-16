@@ -8,7 +8,8 @@ const groups = [
   { title: "Quality", links: [["/accessibility", "✓", "Accessibility"]] },
   { title: "Developer", links: [["/packages", "◇", "Packages"], ["/changelog", "≡", "Changelog"]] },
   { title: "Administration", links: [["/team", "◐", "Team"], ["/activity", "◌", "Activity"]] },
-  { title: "PE-I Add-ons", links: [["/portfolio", "↗", "Portfolio"], ["/shop", "🛒", "Shop / Cart"], ["/forms", "✉", "Form Validation"]] }
+  { title: "PE-I Add-ons", links: [["/portfolio", "↗", "Portfolio"], ["/shop", "🛒", "Shop / Cart"], ["/forms", "✉", "Registration"]] },
+  { title: "PE-II Advanced", links: [["/github", "⌘", "GitHub API Viewer"], ["/movies", "▣", "Movie Search"], ["/crud", "☷", "CRUD Task Manager"], ["/feed", "⇵", "Infinite Feed"]] }
 ];
 
 export default function Sidebar() {

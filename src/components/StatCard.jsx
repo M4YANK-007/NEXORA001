@@ -1,4 +1,6 @@
-export default function StatCard({ label, value, note }) {
+﻿import { memo } from "react";
+
+function StatCard({ label, value, note }) {
   return (
     <article className="stat-card">
       <div className="muted">{label}</div>
@@ -7,3 +9,5 @@ export default function StatCard({ label, value, note }) {
     </article>
   );
 }
+
+export default memo(StatCard);

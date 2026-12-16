@@ -1,45 +1,15 @@
-import { useState } from "react";
-
-const components = [
-  { name: "Button", category: "Actions", description: "Triggers an action." },
-  { name: "Input", category: "Forms", description: "Collects a short text value." },
-  { name: "Modal", category: "Overlays", description: "Displays focused content." },
-  { name: "Tabs", category: "Navigation", description: "Switches between content panels." },
-  { name: "Toast", category: "Feedback", description: "Shows a short status message." },
-  { name: "Card", category: "Layout", description: "Groups related information." }
-];
-
+import { useMemo, useState } from "react";
+import useDebounce from "../hooks/useDebounce.js";
+import { useWorkspaceData } from "../store/workspaceStore.js";
 export default function Components() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
-  const [message, setMessage] = useState("");
-  const categories = ["All", ...new Set(components.map(item => item.category))];
-  const filtered = components.filter(item =>
-    item.name.toLowerCase().includes(query.toLowerCase()) &&
-    (category === "All" || item.category === category)
-  );
-
-  return (
-    <>
-      <div className="page-heading"><div><p className="eyebrow">DESIGN SYSTEM</p><h1>Components</h1><p className="muted">A small React component catalogue with working search and filters.</p></div></div>
-      <section className="toolbar">
-        <input className="control search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search components…" aria-label="Search components" />
-        <select className="control" value={category} onChange={e => setCategory(e.target.value)} aria-label="Filter category">
-          {categories.map(item => <option key={item}>{item}</option>)}
-        </select>
-      </section>
-      {message && <div className="notice">{message}</div>}
-      <section className="component-grid">
-        {filtered.map(item => (
-          <article className="component-card" key={item.name}>
-            <span className="pill">{item.category}</span>
-            <h2>{item.name}</h2>
-            <p className="muted">{item.description}</p>
-            <button className="button secondary" onClick={() => setMessage(`${item.name} component selected.`)}>View example</button>
-          </article>
-        ))}
-        {filtered.length === 0 && <div className="notice">No components match your search.</div>}
-      </section>
-    </>
-  );
+    const { components, add, remove } = useWorkspaceData();
+    const [query, setQuery] = useState(""); const [category, setCategory] = useState("All"); const [sort, setSort] = useState("name"); const [message, setMessage] = useState(""); const [showForm, setShowForm] = useState(false);
+    const [name, setName] = useState(""); const [group, setGroup] = useState("Actions"); const [description, setDescription] = useState("");
+    const debouncedQuery = useDebounce(query, 250); const categories = ["All", ...new Set(components.map(x => x.category))];
+    const filtered = useMemo(() => components.filter(x => x.name.toLowerCase().includes(debouncedQuery.toLowerCase()) && (category === "All" || x.category === category)).sort((a, b) => sort === "category" ? a.category.localeCompare(b.category) : a.name.localeCompare(b.name)), [components, debouncedQuery, category, sort]);
+    function submit(e) { e.preventDefault(); if (!name.trim()) return; if (components.some(x => x.name.toLowerCase() === name.trim().toLowerCase())) { setMessage("A component with this name already exists."); return; } add("components", { name: name.trim(), category: group, description: description.trim() || "Reusable UI component." }); setName(""); setDescription(""); setShowForm(false); setMessage("Component added. Dashboard count updated instantly."); }
+    return <><div className="page-heading"><div><p className="eyebrow">DESIGN SYSTEM</p><h1>Components <span className="pill">{components.length} total</span></h1><p className="muted">Add, remove and manage reusable UI patterns. Changes sync with the dashboard.</p></div><button className="button" onClick={() => setShowForm(v => !v)}>＋ Add component</button></div>
+        {showForm && <form className="panel workspace-form" onSubmit={submit}><h2>New component</h2><div className="workspace-form-grid"><label>Name<input className="control" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Dropdown" required /></label><label>Category<select className="control" value={group} onChange={e => setGroup(e.target.value)}>{["Actions", "Forms", "Overlays", "Navigation", "Feedback", "Layout", "Data display", "Other"].map(x => <option key={x}>{x}</option>)}</select></label><label className="wide-field">Description<input className="control" value={description} onChange={e => setDescription(e.target.value)} placeholder="What does it do?" /></label></div><div className="modal-actions"><button type="button" className="button secondary" onClick={() => setShowForm(false)}>Cancel</button><button className="button" type="submit">Save component</button></div></form>}
+        <section className="toolbar"><input className="control search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search components…" aria-label="Search components" /><select className="control" value={category} onChange={e => setCategory(e.target.value)} aria-label="Filter category">{categories.map(x => <option key={x}>{x}</option>)}</select><select className="control" value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort components"><option value="name">Sort by name</option><option value="category">Sort by category</option></select></section>
+        {message && <div className="notice" role="status">{message}</div>}<section className="component-grid">{filtered.map(item => <article className="component-card" key={item.id}><span className="pill">{item.category}</span><h2>{item.name}</h2><p className="muted">{item.description}</p><div className="workspace-card-actions"><button className="button secondary" onClick={() => setMessage(`${item.name} component selected.`)}>View example</button><button className="text-button danger-text" onClick={() => { remove("components", item.id); setMessage(`${item.name} removed. Dashboard count updated.`); }}>Remove</button></div></article>)}{filtered.length === 0 && <div className="notice">No components match your search.</div>}</section></>;
 }
